@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoilCare - Smart Soil & Crop Advisor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #e8f5e9;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #388e3c;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+        }
+        main {
+            padding: 20px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        input, button, select {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background: #388e3c;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #2e7d32;
+        }
+        .result {
+            background: #c8e6c9;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+        canvas {
+            margin-top: 20px;
+        }
+        .language-select {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>SoilCare</h1>
+    <p>AI-Powered Soil & Crop Advisory System</p>
+</header>
+
+<main>
+    <div class="language-select">
+        <label for="lang">Choose Language:</label>
+        <select id="lang" onchange="translatePage()">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+        </select>
+    </div>
+
+    <h2>Enter Your Soil Details</h2>
+    <label for="ph">Soil pH (0-14):</label>
+    <input type="number" id="ph" step="0.1" min="0" max="14">
+
+    <label for="nitrogen">Nitrogen (N) in ppm:</label>
+    <input type="number" id="nitrogen">
+
+    <label for="phosphorus">Phosphorus (P) in ppm:</label>
+    <input type="number" id="phosphorus">
+
+    <label for="potassium">Potassium (K) in ppm:</label>
+    <input type="number" id="potassium">
+
+    <label for="rain">Expected Rainfall (mm/month):</label>
+    <input type="number" id="rain">
+
+    <button onclick="recommendCrops()">Get AI Recommendation</button>
+
+    <div class="result" id="result"></div>
+
+    <canvas id="soilChart" width="400" height="200"></canvas>
+</main>
+
+<script>
+let translations = {
+    hi: {
+        "Enter Your Soil Details": "अपनी मिट्टी के विवरण दर्ज करें",
+        "Soil pH (0-14):": "मिट्टी का pH (0-14):",
+        "Nitrogen (N) in ppm:": "नाइट्रोजन (N) ppm में:",
+        "Phosphorus (P) in ppm:": "फॉस्फोरस (P) ppm में:",
+        "Potassium (K) in ppm:": "पोटैशियम (K) ppm में:",
+        "Expected Rainfall (mm/month):": "अपेक्षित वर्षा (मिमी/महीना):",
+        "Get AI Recommendation": "AI सिफ़ारिश प्राप्त करें",
+        "Recommended Crops:": "अनुशंसित फसलें:",
+        "Soil Improvement Tips:": "मिट्टी सुधार सुझाव:",
+        "Your soil looks healthy!": "आपकी मिट्टी स्वस्थ दिखती है!"
+    }
+};
+
+function translatePage() {
+    let lang = document.getElementById("lang").value;
+    if(lang === "hi") {
+        document.querySelector("h2").innerText = translations.hi["Enter Your Soil Details"];
+        document.querySelector("label[for='ph']").innerText = translations.hi["Soil pH (0-14):"];
+        document.querySelector("label[for='nitrogen']").innerText = translations.hi["Nitrogen (N) in ppm:"];
+        document.querySelector("label[for='phosphorus']").innerText = translations.hi["Phosphorus (P) in ppm:"];
+        document.querySelector("label[for='potassium']").innerText = translations.hi["Potassium (K) in ppm:"];
+        document.querySelector("label[for='rain']").innerText = translations.hi["Expected Rainfall (mm/month):"];
+        document.querySelector("button").innerText = translations.hi["Get AI Recommendation"];
+    } else {
+        location.reload();
+    }
+}
+
+function recommendCrops() {
+    const ph = parseFloat(document.getElementById('ph').value);
+    const n = parseInt(document.getElementById('nitrogen').value);
+    const p = parseInt(document.getElementById('phosphorus').value);
+    const k = parseInt(document.getElementById('potassium').value);
+    const rain = parseInt(document.getElementById('rain').value);
+    let crops = [];
+    let tips = [];
+
+    // AI-based crop logic (simulated)
+    if(ph >= 6 && ph <= 7.5 && n >= 50 && p >= 30 && k >= 100 && rain >= 50) {
+        crops.push("Rice, Maize, Wheat");
+    } else if(ph < 6) {
+        crops.push("Barley, Peas");
+        tips.push("Add lime to increase soil pH.");
+    } else if(ph > 7.5) {
+        crops.push("Spinach, Asparagus");
+        tips.push("Add sulfur to decrease soil pH.");
+    }
+    if(n < 50) tips.push("Apply nitrogen-rich fertilizer.");
+    if(p < 30) tips.push("Apply phosphate fertilizer.");
+    if(k < 100) tips.push("Apply potassium-rich fertilizer.");
+    if(rain < 50) tips.push("Consider drought-resistant crops.");
+
+    // Show results
+    let lang = document.getElementById("lang").value;
+    document.getElementById('result').innerHTML = `
+        <h3>${lang === "hi" ? translations.hi["Recommended Crops:"] : "Recommended Crops:"}</h3>
+        <p>${crops.join(", ")}</p>
+        <h3>${lang === "hi" ? translations.hi["Soil Improvement Tips:"] : "Soil Improvement Tips:"}</h3>
+        <p>${tips.join("<br>") || (lang === "hi" ? translations.hi["Your soil looks healthy!"] : "Your soil looks healthy!")}</p>
+    `;
+
+    // Draw soil chart
+    const ctx = document.getElementById('soilChart').getContext('2d');
+    if(window.soilChartInstance) window.soilChartInstance.destroy();
+    window.soilChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['pH', 'Nitrogen (N)', 'Phosphorus (P)', 'Potassium (K)', 'Rainfall'],
+            datasets: [{
+                label: 'Soil Health',
+                data: [ph, n, p, k, rain],
+                backgroundColor: ['#66bb6a','#ffa726','#29b6f6','#ab47bc','#ef5350']
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
